@@ -275,6 +275,14 @@ class RedactionTests(unittest.TestCase):
         self.assertEqual(out["nested"], [{"user": MARK, "zone": "hall"}])
         self.assertEqual(redact_value({"by_zone": {"192.168.1.5": 2}}), {"by_zone": {MARK: 2}})
 
+    def test_fields_written_in_camel_case_or_in_one_word_are_judged_as_well(self):
+        value = {"accessToken": "t1", "clientSecret": "s1", "apiKey": "k1", "accesstoken": "t2", "userName": "bob", "homeAddress": "x", "nodes": ["radar-1"], "zone": "hall", "keyboardCount": 3}
+        out = redact_value(value)
+        for key in ("accessToken", "clientSecret", "apiKey", "accesstoken", "userName", "homeAddress"):
+            self.assertEqual(out[key], MARK, key)
+        self.assertEqual((out["nodes"], out["zone"]), (["radar-1"], "hall"))
+        self.assertEqual(out["keyboardCount"], 3, "a word that only contains key is not a secret")
+
     def test_random_text_never_keeps_a_listed_name_or_an_address(self):
         rng = random.Random(5)
         for _ in range(200):

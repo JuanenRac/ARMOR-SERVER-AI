@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **A field named in camel case, such as `accessToken` or `clientSecret`, is hidden like `access_token`:** the names that tell of a secret were only looked for between separators, so a key written in camel case or in one word went to the summary with its value.
+
 ## [0.3.5] - Cut answers told as unreachable and current shared tools
 
 - **The shared tools read the output of processes as UTF-8:** `tools/status_lights.py`, `tools/sync_manifests.py` and `tools/universal_readme_check.py` are the current copies; on Windows a character outside the code page no longer breaks a check.
