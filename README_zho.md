@@ -204,7 +204,7 @@ ARMOR-SERVER-AI/
 │   ├── daily_ai.py                提供方的可选备注（默认关闭）
 │   ├── daily_config.py            设置文件（严格）
 │   └── redact.py                  去除姓名、地址和凭据
-├── tests/                         213 项：运动、策略、服务、工作进程、每日摘要
+├── tests/                         214 项：运动、策略、服务、工作进程、每日摘要
 ├── docs/                          INFERENCE_BOUNDARY.md、SERVICE.md, DAILY_SUMMARY.md
 ├── tools/                         共用的 CI 检查和工具
 ├── images/                        横幅图、图标和 README 的图片

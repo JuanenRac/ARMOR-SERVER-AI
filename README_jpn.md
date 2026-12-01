@@ -204,7 +204,7 @@ ARMOR-SERVER-AI/
 │   ├── daily_ai.py                プロバイダーの任意メモ（既定でオフ）
 │   ├── daily_config.py            設定ファイル（厳密）
 │   └── redact.py                  名前・アドレス・認証情報の除去
-├── tests/                         213 件：動き、ポリシー、サービス、ワーカー、日次サマリー
+├── tests/                         214 件：動き、ポリシー、サービス、ワーカー、日次サマリー
 ├── docs/                          INFERENCE_BOUNDARY.md、SERVICE.md, DAILY_SUMMARY.md
 ├── tools/                         共通の CI 検査とツール
 ├── images/                        バナー、アイコン、README の画像
