@@ -204,7 +204,7 @@ ARMOR-SERVER-AI/
 │   ├── daily_ai.py                a nota opcional de um fornecedor, desligada
 │   ├── daily_config.py            o ficheiro de definições, estrito
 │   └── redact.py                  nomes, endereços e credenciais removidos
-├── tests/                         213 testes: movimento, política, serviço, trabalhador, resumo diário
+├── tests/                         214 testes: movimento, política, serviço, trabalhador, resumo diário
 ├── docs/                          INFERENCE_BOUNDARY.md, SERVICE.md, DAILY_SUMMARY.md
 ├── tools/                         as verificações de CI e as ferramentas partilhadas
 ├── images/                        faixa, ícone e as imagens do README
