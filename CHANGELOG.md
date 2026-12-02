@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.3.6] - Safe failure paths under test and camel-case secret names hidden
+
 - **Tests that hold the service to failing towards what is safe:** when the server, a camera, the policy input or an engine directory fails, the outcome is nothing reported or a refusal, never a relaxed rule, a guessed success or an action. They cover a context that is garbled or not armed to the letter, pictures that do not come or have the wrong size, a refused report (it does not silence the camera), a policy fed numbers that make no sense, options that change behaviour staying off unless the server says exactly `true`, the service being able to ask for only its four routes, and engine manifests that cannot be trusted (with a fixed seed). No behaviour changes.
 - **A field named in camel case, such as `accessToken` or `clientSecret`, is hidden like `access_token`:** the names that tell of a secret were only looked for between separators, so a key written in camel case or in one word went to the summary with its value.
 
