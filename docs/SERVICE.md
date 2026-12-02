@@ -28,6 +28,8 @@ a camera out by not giving it a stream in the server.
 Its token (`ARMOR_AI_TOKEN`) opens three routes of the server (the context, one picture of a camera and the report of an observation) and nothing else; not even an operator's token opens them, and this one cannot arm, disarm or read anything. It
 holds no camera address or password. A failure of the server or of a camera (its picture, FFmpeg) is said once on stderr and tried again, whatever shape the answer has; nothing here can take the house down. `ARMOR_AI_SERVER_URL` must be `https://` or `http://` to this same machine (the token must not cross a network in clear). With many cameras the pass is spaced out so the server's limit of 200 pictures a minute is never reached.
 
+When something fails the answer is always the cautious one: a server, a picture or a report that cannot be had is nothing reported (and said once on stderr), a context that is not exactly `armed` is not armed, and a number that makes no sense is refused instead of being judged. `tests/test_fail_safe.py` holds this, and that the service can ask the server for only its four routes.
+
 On the bench it is installed by `ARMOR-DEVOPS/scripts/install_cm5.sh --with-ai`.
 
 The unit can also be limited by the kernel to the addresses it needs: with `--ai-ip-restrict on` the installer gives it `IPAddressDeny=any` and `IPAddressAllow=localhost`, and `--ai-ip-allow` adds the addresses or networks of a server that is on another machine. It is off by default and an upgrade keeps what the install had.
