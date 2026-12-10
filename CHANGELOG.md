@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **More is hidden before anything leaves for an AI provider:** an address with its port, names of the house's own network (`.local`, `.lan`), the name of a wireless network, telephone numbers, coordinates and PINs, in texts and in fields called `ssid`, `lat`, `lon`, `gps` or `pin`.
+
 ## [0.3.6] - Safe failure paths under test and camel-case secret names hidden
 
 - **Tests that hold the service to failing towards what is safe:** when the server, a camera, the policy input or an engine directory fails, the outcome is nothing reported or a refusal, never a relaxed rule, a guessed success or an action. They cover a context that is garbled or not armed to the letter, pictures that do not come or have the wrong size, a refused report (it does not silence the camera), a policy fed numbers that make no sense, options that change behaviour staying off unless the server says exactly `true`, the service being able to ask for only its four routes, and engine manifests that cannot be trusted (with a fixed seed). No behaviour changes.
