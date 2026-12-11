@@ -50,7 +50,7 @@ def _is_address(text: str) -> bool:
 
 
 def _hide_addresses(text: str) -> str:
-    # with its port first: the port belongs to the machine, and "1.2.3.4:1883" as a whole is not an address to `ipaddress`
+    # with its port first: the port belongs to the machine, and "1.2.3.4:18883" as a whole is not an address to `ipaddress`
     for pattern in (_IPV4_WITH_PORT, _BRACKETED_WITH_PORT):
         text = pattern.sub(lambda m: MARK if _is_address(m.group(1)) else m.group(0), text)
 

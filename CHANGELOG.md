@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- A comment names the broker port the family uses now, which the shared port check requires.
+
 ## [0.3.7] - More is hidden before anything leaves for an AI provider
 
 - The README is made again from its shared source, with the current number of tests.
