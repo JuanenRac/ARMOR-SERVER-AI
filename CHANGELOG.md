@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.3.7] - More is hidden before anything leaves for an AI provider
+
 - The README is made again from its shared source, with the current number of tests.
 - The CI fetches the sibling repositories from the server and the owner it runs on, so it also works on a copy of the ecosystem hosted somewhere else.
 - **More is hidden before anything leaves for an AI provider:** an address with its port, names of the house's own network (`.local`, `.lan`), the name of a wireless network, telephone numbers, coordinates and PINs, in texts and in fields called `ssid`, `lat`, `lon`, `gps` or `pin`.
