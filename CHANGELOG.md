@@ -4,10 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.3.8] - Repository figures, no scheduled workflows and shared port check
+
 - Figures of the repository structure refreshed.
-
 - **No workflow runs on a timer any more:** the scheduled triggers (and the notice sent to the central dashboard, where there was one) are removed, so GitHub Actions only works on the software of this repository when it changes or when a person starts it.
-
 - A comment names the broker port the family uses now, which the shared port check requires.
 
 ## [0.3.7] - More is hidden before anything leaves for an AI provider
