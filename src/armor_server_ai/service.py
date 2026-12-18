@@ -21,6 +21,7 @@ import argparse
 import http.client
 import ipaddress
 import json
+import math
 from concurrent.futures import ThreadPoolExecutor
 import os
 import signal
@@ -38,7 +39,7 @@ from .motion import FRAME_BYTES, estimate_lux, mask_from_zones, motion_confidenc
 from .motion_core import regions as motion_regions
 from .spatial import matching_tracks
 from .policy import VisualObservation, decide
-from .profile import ProfileSelector
+from .profile import MAX_LUX, ProfileSelector
 
 #: A change of more than this share of the picture is the light changing (a lamp, the sun, the camera's exposure), not something moving in it.
 GLOBAL_CHANGE_RATIO = 0.60
@@ -162,12 +163,19 @@ class Sighting:
 
 
 def _count(value: object) -> int:
-    """Radar targets of a node: a number, or the list of them; anything else is none."""
-    if isinstance(value, bool):
+    """Radar targets of a node: a number, or the list of them; anything else (infinity and not-a-number included) is none."""
+    if isinstance(value, bool) or isinstance(value, float) and not math.isfinite(value):
         return 0
     if isinstance(value, (int, float)):
         return max(0, int(value))
     return len(value) if isinstance(value, list) else 0
+
+
+def _lux(value: object) -> float | None:
+    """The light a node measured, or None when it is not a light level: a figure that cannot be is left out, so the picture says how light it is."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= value <= MAX_LUX:
+        return None
+    return float(value)
 
 
 def look(state: CameraState, camera_id: str, frame: bytes, now_s: float, radar_tracks: int, node_lux: float | None, confirm_frames: int, cooldown_s: float, ignore: bytes | None = None,
@@ -375,7 +383,7 @@ class Watcher:
         nodes = [node for node in online if (node.get("id") or node.get("node_id")) in (covering or ())] if declared else []
         self._say_nodes(camera_id, declared)
         tracks = sum(_count(node.get("targets")) for node in nodes)
-        lux_values = [float(node["lux"]) for node in nodes if isinstance(node.get("lux"), (int, float))]
+        lux_values = [lux for lux in (_lux(node.get("lux")) for node in nodes) if lux is not None]
         node_lux = min(lux_values) if lux_values else None
         # the zones of the picture that the person said to ignore (a tree, a road, a screen): the server sends them with the camera
         ignore = self._mask(camera_id, camera.get("ignore"))
