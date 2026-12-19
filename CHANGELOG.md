@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- The generated README files (eight languages) are regenerated from the current sources, so the figures they state (tests, routes) match the code.
+
 - **A figure of a node that cannot be no longer blinds a camera:** a number of radar targets that is infinite or not a number ended the whole pass (every camera), and a light level that is infinite, not a number, out of range or `true` left the cameras of that node unjudged or wrongly in night mode. Such a figure is now left out: no targets counted, and the picture says how light it is. Regression tests added.
 
 ## [0.3.8] - Repository figures, no scheduled workflows and shared port check
