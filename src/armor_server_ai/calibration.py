@@ -1,6 +1,6 @@
 """Learning which parts of a picture are always busy, so that a tree or a road can be proposed as an area to ignore.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 Off unless the person turns it on (`ARMOR_AI_LEARN=1`), and only while the system is disarmed: it looks at the pictures of the cameras that the system already takes, compares each with
 the one before, and adds one to a counter for every cell of the 16 x 9 grid that moved. What is kept is those counters and the number of comparisons: never a picture, never a copy

@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """What the policy worker and the service did before the daily summary existed, fixed so that nothing in them changes."""
 import _paths  # noqa: F401
 import contextlib

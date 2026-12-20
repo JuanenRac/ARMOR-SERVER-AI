@@ -1,6 +1,6 @@
 """JSONL policy worker: reads visual observations, writes explainable recommendations.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 One JSON object per input line:
     {"label": "person", "confidence": 0.91, "lux": 4, "age_s": 0.4, "camera_id": "cam-01"}

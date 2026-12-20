@@ -1,6 +1,6 @@
 """The daily summary of the events of a day: `armor-vision-policy --daily-summary FILE --summary-config CONFIG`. Off until the settings say `"enabled": true`.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 It reads the events (see `daily_events.py`), builds a structured summary and the patterns, writes the text in the language of the settings (or `--lang`), and, only when
 `ai.enabled` is true, adds the note of the AI provider. Every text that leaves is redacted. Anything malformed ends with a message and exit code 2, and prints nothing else.

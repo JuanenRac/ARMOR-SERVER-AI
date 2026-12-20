@@ -1,6 +1,6 @@
 """Removes what is personal or secret from anything that leaves the summary: names, addresses, credentials.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 It runs on the data given to an AI provider and on every text the summary prints, so a name or an address that slipped into an identifier never leaves.
 The list of names to hide comes from the settings (`ai.redact_names`); the rest is recognised by its shape.

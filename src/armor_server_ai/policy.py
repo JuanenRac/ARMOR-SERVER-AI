@@ -1,6 +1,6 @@
 """Conservative, explainable correlation of visual detections with radar tracks.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 The policy only ever *recommends*. A `Decision` carries the severity, the
 reasons behind it and the fact that it authorises nothing: switching a light,

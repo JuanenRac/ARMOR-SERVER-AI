@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The service against a server that fails: every status the server may answer (a read-only role among them), a body cut short, a server too slow, a refused connection,
 and the odd inputs of the small parsers, with a fixed seed for the random ones."""
 import _paths  # noqa: F401

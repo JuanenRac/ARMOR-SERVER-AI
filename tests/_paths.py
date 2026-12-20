@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """Puts the source folder of the project on the path, wherever the tests are started from."""
 import sys
 from pathlib import Path

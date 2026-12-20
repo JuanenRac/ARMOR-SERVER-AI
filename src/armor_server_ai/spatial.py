@@ -1,6 +1,6 @@
 """Where a radar track is in the picture of a camera: the geometry that lets a movement on the camera and a track of the radar be the same thing.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 Without it a radar track anywhere in the area a camera is said to cover counts as evidence for any movement on that camera. With it (off by default, `ARMOR_AI_SPATIAL=1`) a track
 counts only when it falls, seen from the camera, on the same side of the picture as a region of movement. The geometry is the one of the site design: a pose is a position on the

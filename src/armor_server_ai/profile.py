@@ -1,6 +1,6 @@
 """Day/night vision profile selection, with hysteresis so dusk cannot make it flap.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 Pure decision logic: cameras and GPU runtimes are adapters outside this module.
 A single threshold makes the profile toggle on every reading near it (a cloud
