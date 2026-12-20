@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """Where a radar track falls in the picture of a camera: the geometry, the match with the regions of movement, and the switch that is off by default."""
 import _paths  # noqa: F401
 import math

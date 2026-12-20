@@ -1,6 +1,6 @@
 """Strict discovery of pre-built TensorRT engines; never compiles or downloads a model.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 A directory must hold a non-empty ``daylight.engine`` and ``low_light.engine``.
 When it also holds ``engines.json`` (``{"daylight": "<sha256>", "low_light":

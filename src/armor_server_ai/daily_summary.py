@@ -1,6 +1,6 @@
 """The daily summary and the patterns found in the events of a day, without any AI: counts, serious alarms, lost links, outlying readings, consumption peaks, and five explainable patterns.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 Everything here is deterministic: the same events and settings give the same result, byte for byte. Every number that decides something comes from the settings (`daily_config.py`).
 A finding always carries its evidence (the events that make it) and the numbers that were compared, so it can be checked by hand.

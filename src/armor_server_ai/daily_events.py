@@ -1,6 +1,6 @@
 """Reads the events of one day: JSON lines or a JSON list, strictly, from the events of the alarm system or from the messages of ARMOR-SIMULATOR.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 An event is `{"t_s": seconds from the start of the day (0 up to 86400), "type"?: "alarm" | "node_link_lost" | "reading" | "power", "code"?, "zone"?, "node"?,
 "severity"?, "sensor"?, "value"?, "watts"?, "false_alarm"?, "duration_s"?, "detail"?}` (the same keys that `ARMOR-SIMULATOR --verify-alarms` reads for an alarm). A line `{"topic", "payload"}` as

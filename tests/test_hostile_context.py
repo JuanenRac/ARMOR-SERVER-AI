@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """A context with a figure that no node could have measured: it counts as nothing, and it does not stop the cameras from being watched."""
 import _paths  # noqa: F401
 import json

@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The daily summary: off by default, strict about its input, deterministic, explainable, redacted, and with an AI note that cannot send anything away without a switch."""
 import _paths  # noqa: F401
 import contextlib

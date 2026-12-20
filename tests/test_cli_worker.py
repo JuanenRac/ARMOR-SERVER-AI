@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The JSONL policy worker: one answer per line, a bad line never stops it, and what it says is a recommendation, never a command."""
 import _paths  # noqa: F401
 import contextlib

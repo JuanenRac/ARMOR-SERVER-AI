@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The movement model is the one of ARMOR-COMMON, and what the service reports about it follows the contract."""
 import _paths  # noqa: F401
 import os

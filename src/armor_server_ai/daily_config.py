@@ -1,6 +1,6 @@
 """The settings of the daily summary: every tuned value lives in a JSON file, and the whole feature is off until the file says `"enabled": true`.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 Nothing is read loosely: a key that is not here, a value of the wrong type or outside its range, a repeated key or a file larger than 64 KiB refuses the whole file.
 `docs/daily_summary.example.json` holds every key with its default.

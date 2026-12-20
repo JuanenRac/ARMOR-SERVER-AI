@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """Learning the busy parts of a picture: only counters are kept, a proposal needs enough time and enough comparisons, and nothing is applied."""
 import _paths  # noqa: F401
 import json

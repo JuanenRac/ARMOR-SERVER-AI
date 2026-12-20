@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The service's side of the conversation with ARMOR-SERVER: the HTTP client (against a stand-in server on the loopback of this machine), the settings from the environment and the run loop."""
 import _paths  # noqa: F401
 import contextlib

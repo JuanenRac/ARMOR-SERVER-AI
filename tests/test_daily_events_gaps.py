@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The refusals of the daily-event reader that the usual files never reach: too large, too many events, a line that is not an event, a simulator message with a bad topic or a bad date, a
 power channel without watts, and a file that cannot be read."""
 import json

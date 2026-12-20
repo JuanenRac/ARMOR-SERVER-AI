@@ -1,6 +1,6 @@
 """The observation service: it looks at the cameras the server has, notices movement, weighs it with the radar tracks and the light, and tells the server.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 Every few seconds, while the system is armed (disarmed, it only waits and looks at nothing), it asks the server for the context - the mode, the radar nodes with their tracks
 and light, the cameras - takes one tiny grey frame of each camera, and compares it with the previous one (motion.py). A movement counts only when it is seen in a few frames

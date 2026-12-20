@@ -1,6 +1,6 @@
 """The optional note of an AI provider on the daily summary: off by default, nothing leaves the machine without an explicit switch, and everything that leaves is redacted first.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 A provider is anything with `name`, `external` (does it send the data off this machine?) and `enrich(payload) -> str`. Only a deterministic SIMULATED provider ships: it calls nothing.
 A provider that is `external` is refused unless the settings say `ai.allow_external: true` (off by default). The payload given to any provider is the structured summary and findings after

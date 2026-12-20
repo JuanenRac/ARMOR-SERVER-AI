@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """Failing towards what is safe: when the model, the server or a picture fails, the answer is the cautious one and nothing is ever done.
 
 The service may only recommend: it reports what it saw and the server decides. These tests hold that when something breaks (a garbled context, a camera that does not answer,

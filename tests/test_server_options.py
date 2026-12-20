@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The options of the server (both off by default) decide where the radar tracks are placed and whether the pictures are studied; the areas found are proposed to the server, which applies nothing."""
 import _paths  # noqa: F401
 import unittest

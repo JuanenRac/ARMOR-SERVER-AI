@@ -1,6 +1,6 @@
 """Movement between two small grey frames, and how bright a frame is.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 No neural network and no GPU: a frame is 64 x 36 grey bytes (the server takes it from the camera's stream and does not keep it), and movement is the share of pixels that
 changed by more than a threshold between two frames. It cannot tell a person from a cat or a branch - the fusion policy (policy.py) only trusts it, together with a radar
