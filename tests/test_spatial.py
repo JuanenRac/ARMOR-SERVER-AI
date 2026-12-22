@@ -86,6 +86,26 @@ class Matching(unittest.TestCase):
         self.assertEqual(matching_tracks(CAMERA, [{**HERE, "targets": [{"x_mm": -2000, "y_mm": 4000}]}], [], 1), 1, "no region of movement to compare with")
         self.assertEqual(matching_tracks({**CAMERA, "fov_deg": 5}, [{**HERE, "targets": [{"x_mm": 0, "y_mm": 3000}]}], [LEFT], 1), 1, "a view that makes no sense")
 
+    def test_a_count_of_tracks_that_is_not_a_finite_number_counts_as_none(self):
+        for odd in (math.nan, math.inf, -math.inf, -5, True, "3", None):
+            self.assertEqual(matching_tracks(CAMERA, [{**HERE, "targets": odd}], [LEFT], 9), 0, repr(odd))
+        self.assertEqual(matching_tracks(CAMERA, [{**HERE, "targets": 2.7}], [LEFT], 9), 2, "a fraction is cut, as before")
+        self.assertEqual(matching_tracks(CAMERA, [{**HERE, "targets": [1, 2, 3]}], [LEFT], 9), 3, "a list of things that are not points counts by its length")
+
+    def test_a_view_or_a_range_that_is_not_finite_leaves_the_whole_count(self):
+        node = {**HERE, "targets": [{"x_mm": -2000, "y_mm": 4000}]}
+        for key, odd in (("fov_deg", math.nan), ("fov_deg", math.inf), ("fov_deg", 19.9), ("fov_deg", 180.1), ("range_mm", math.nan), ("range_mm", 0.5), ("range_mm", True)):
+            self.assertEqual(matching_tracks({**CAMERA, key: odd}, [node], [RIGHT], 7), 7, f"{key}={odd!r}")
+        for key, edge in (("fov_deg", 20), ("fov_deg", 180), ("range_mm", 1)):
+            self.assertNotEqual(matching_tracks({**CAMERA, key: edge}, [node], [RIGHT], 7), 7, f"{key}={edge!r} is allowed")
+
+    def test_a_track_exactly_at_the_range_counts_and_one_beyond_does_not(self):
+        at = {**HERE, "targets": [{"x_mm": 0, "y_mm": 15000}]}
+        beyond = {**HERE, "targets": [{"x_mm": 0, "y_mm": 15001}]}
+        middle = {"x": 0.4, "y": 0.2, "w": 0.2, "h": 0.5}
+        self.assertEqual(matching_tracks(CAMERA, [at], [middle], 1), 1)
+        self.assertEqual(matching_tracks(CAMERA, [beyond], [middle], 1), 0)
+
     def test_odd_tracks_are_ignored_not_trusted(self):
         node = {**HERE, "targets": [{"x_mm": "a", "y_mm": 1}, {"x_mm": -2000, "y_mm": 4000}, 5, None]}
         self.assertEqual(matching_tracks(CAMERA, [node], [LEFT], 4), 1)
