@@ -119,5 +119,5 @@ def _unplaced(raw: object) -> int:
     if isinstance(raw, bool):
         return 0
     if isinstance(raw, (int, float)):
-        return max(0, int(raw))
+        return max(0, int(raw)) if math.isfinite(raw) else 0
     return len(raw) if isinstance(raw, list) else 0
