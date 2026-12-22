@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- The READMEs and the repository structure picture state the current number of tests (310).
+
 ### Fixed
 
 - A node that sends a count of radar tracks that is not a finite number (`NaN` or an infinity, which JSON parsers of Python accept) no longer breaks the match of tracks with the movement of a camera: it counts as no tracks.
