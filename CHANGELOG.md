@@ -6,7 +6,7 @@ All notable changes to this project are documented here.
 
 ### Changed
 
-- The READMEs and the repository structure picture state the current number of tests (275).
+- The READMEs and the repository structure picture state the current number of tests (310).
 
 ### Fixed
 
