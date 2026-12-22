@@ -10,6 +10,8 @@ All notable changes to this project are documented here.
 
 ### Changed
 
+- Tests for the limits of the picture check, of the ignore rectangles and of the learner of busy areas: a picture one byte too short or too long, sizes below one, values that are not bytes, rectangles at both edges of the range and just outside it, numbers that are not finite, odd shapes and booleans, the limit of sixteen rectangles, the exact comparisons, hours and share that make a camera ready or busy, the limit of cameras, and every kind of odd entry in the file of counters.
+
 - Tests for the limits of the camera view and range, a track exactly at the range and one beyond it, and counts of tracks that are odd.
 
 - Tests for the limits of the daily-summary settings and of the AI note: both edges and just outside of every number, text and list limit, the exact size limit of the settings file, files that are not text or not JSON, and a provider that answers with something that is not text, fails, or is external without the switch. No behaviour changes.
