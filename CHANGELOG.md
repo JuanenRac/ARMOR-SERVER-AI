@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- The test count in the READMEs matches the tests that run now.
+
 ## [0.3.9] - Impossible node figures no longer blind a camera
 ### Fixed
 
