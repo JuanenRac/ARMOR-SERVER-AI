@@ -10,6 +10,7 @@ All notable changes to this project are documented here.
 
 ### Changed
 
+- **The workflow that fetches the other repositories tries a failed clone again:** up to three attempts with a short wait, so a network hiccup no longer turns the run red.
 - Tests for the limits of the camera view and range, a track exactly at the range and one beyond it, and counts of tracks that are odd.
 
 - Tests for the limits of the daily-summary settings and of the AI note: both edges and just outside of every number, text and list limit, the exact size limit of the settings file, files that are not text or not JSON, and a provider that answers with something that is not text, fails, or is external without the switch. No behaviour changes.
