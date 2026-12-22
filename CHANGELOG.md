@@ -3,12 +3,15 @@
 All notable changes to this project are documented here.
 
 ## [Unreleased]
-
 ### Fixed
 
 - A node that sends a count of radar tracks that is not a finite number (`NaN` or an infinity, which JSON parsers of Python accept) no longer breaks the match of tracks with the movement of a camera: it counts as no tracks.
 
 ### Changed
+
+- **The workflow that fetches the other repositories tries a failed clone again:** up to three attempts with a short wait, so a network hiccup no longer turns the run red.
+
+- Tests for the limits of the picture check, of the ignore rectangles and of the learner of busy areas: a picture one byte too short or too long, sizes below one, values that are not bytes, rectangles at both edges of the range and just outside it, numbers that are not finite, odd shapes and booleans, the limit of sixteen rectangles, the exact comparisons, hours and share that make a camera ready or busy, the limit of cameras, and every kind of odd entry in the file of counters.
 
 - Tests for the limits of the camera view and range, a track exactly at the range and one beyond it, and counts of tracks that are odd.
 
