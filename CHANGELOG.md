@@ -6,6 +6,8 @@ All notable changes to this project are documented here.
 
 ### Changed
 
+- Tests for the limits of the daily-summary settings and of the AI note: both edges and just outside of every number, text and list limit, the exact size limit of the settings file, files that are not text or not JSON, and a provider that answers with something that is not text, fails, or is external without the switch. No behaviour changes.
+
 - The name and e-mail of the author are now in the file headers and at the start of the README.
 
 - The generated README files (eight languages) are regenerated from the current sources, so the figures they state (tests, routes) match the code.
