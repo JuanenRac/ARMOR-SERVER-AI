@@ -253,10 +253,10 @@ class TextTests(unittest.TestCase):
 
 class RedactionTests(unittest.TestCase):
     def test_addresses_credentials_and_names_are_removed(self):
-        text = ("Juan Perez at 192.168.0.12 and 2001:db8::1 mac aa:bb:cc:dd:ee:ff mail juan@example.org password=hunter2 Authorization: Bearer abcdef123456 "
+        text = ("Marta Lopez at 192.168.0.12 and 2001:db8::1 mac aa:bb:cc:dd:ee:ff mail alex@example.org password=hunter2 Authorization: Bearer abcdef123456 "
                 "see https://user:pw@host.example/path?token=1 key " + "a1" * 20)
-        out = redact_text(text, ["Juan Perez"])
-        for secret in ("Juan", "Perez", "192.168", "2001:db8", "aa:bb", "juan@", "hunter2", "abcdef123456", "user:pw", "a1a1a1a1"):
+        out = redact_text(text, ["Marta Lopez"])
+        for secret in ("Marta", "Lopez", "192.168", "2001:db8", "aa:bb", "alex@", "hunter2", "abcdef123456", "user:pw", "a1a1a1a1"):
             self.assertNotIn(secret, out)
         self.assertEqual(redact_text("see 192.168.0.12."), f"see {MARK}.")
 
@@ -304,7 +304,7 @@ class StubProvider:
 
     def enrich(self, payload):
         self.seen = payload
-        return "Call Juan Perez at 10.1.2.3, token=abc123"
+        return "Call Marta Lopez at 10.1.2.3, token=abc123"
 
 
 class AiTests(unittest.TestCase):
@@ -337,11 +337,11 @@ class AiTests(unittest.TestCase):
         stub = StubProvider()
         events = load_events(lines({"t_s": 1, "code": "door", "zone": "192.168.9.9"}, {"t_s": 2, "code": "door", "zone": "Zorro"}))
         summary, findings = build_summary(events, ON), detect_patterns(events, ON)
-        note = make_note(summary, findings, self.config(enabled=True, provider="remote-stub", allow_external=True, redact_names=["Zorro", "Juan Perez"]), {"remote-stub": stub})
+        note = make_note(summary, findings, self.config(enabled=True, provider="remote-stub", allow_external=True, redact_names=["Zorro", "Marta Lopez"]), {"remote-stub": stub})
         sent = json.dumps(stub.seen)
         for secret in ("192.168.9.9", "Zorro"):
             self.assertNotIn(secret, sent)
-        for secret in ("Juan", "10.1.2.3", "abc123"):
+        for secret in ("Marta", "10.1.2.3", "abc123"):
             self.assertNotIn(secret, note or "")
 
     def test_a_provider_that_answers_something_else_than_text_is_refused(self):
