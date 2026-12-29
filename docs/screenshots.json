@@ -1,0 +1,27 @@
+{
+  "screens": [
+    {
+      "file": "daily-summary.png",
+      "alt": {
+        "en": "Summary of a day",
+        "es": "Resumen de un día",
+        "de": "Zusammenfassung eines Tages",
+        "fr": "Résumé d'une journée",
+        "it": "Riepilogo di una giornata",
+        "ja": "1 日のまとめ",
+        "zh": "一天的摘要",
+        "pt": "Resumo de um dia"
+      },
+      "caption": {
+        "en": "The summary of a simulated day of events, in two languages.",
+        "es": "El resumen de un día de sucesos simulados, en dos idiomas.",
+        "de": "Die Zusammenfassung eines simulierten Ereignistages in zwei Sprachen.",
+        "fr": "Le résumé d'une journée d'événements simulés, en deux langues.",
+        "it": "Il riepilogo di una giornata di eventi simulati, in due lingue.",
+        "ja": "模擬した 1 日のイベントのまとめ（2 言語）。",
+        "zh": "模拟的一天事件摘要，两种语言。",
+        "pt": "O resumo de um dia de eventos simulados, em dois idiomas."
+      }
+    }
+  ]
+}

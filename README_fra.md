@@ -97,6 +97,16 @@ ARMOR-SERVER-AI est la partie qui surveille le mouvement sur les caméras pendan
   <img src="images/architecture.svg" alt="ARMOR-SERVER-AI architecture: what it asks the server, the observation service with its modules, and what it tells" width="100%">
 </p>
 
+## 🖼️ Captures d'écran
+
+Capturées sur un banc d'essai avec des données d'exemple fictives et sans installation réelle derrière.
+
+<p align="center">
+  <img src="images/screenshots/daily-summary.png" alt="Résumé d'une journée" width="100%">
+</p>
+
+<p align="center"><em>Le résumé d'une journée d'événements simulés, en deux langues.</em></p>
+
 ## 🔒 Sécurité et protection
 
 | Menace | Défense |
