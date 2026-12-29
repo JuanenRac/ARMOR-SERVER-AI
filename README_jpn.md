@@ -97,6 +97,16 @@ ARMOR-SERVER-AI は家が警戒中にカメラの動きを見張る部分です�
   <img src="images/architecture.svg" alt="ARMOR-SERVER-AI architecture: what it asks the server, the observation service with its modules, and what it tells" width="100%">
 </p>
 
+## 🖼️ スクリーンショット
+
+テストベンチで架空のサンプルデータを使って撮影したもので、実際の設備は接続されていません。
+
+<p align="center">
+  <img src="images/screenshots/daily-summary.png" alt="1 日のまとめ" width="100%">
+</p>
+
+<p align="center"><em>模擬した 1 日のイベントのまとめ（2 言語）。</em></p>
+
 ## 🔒 セキュリティと安全
 
 | 脅威 | 防御 |

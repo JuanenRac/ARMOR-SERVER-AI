@@ -97,6 +97,16 @@ ARMOR-SERVER-AI è la parte che sorveglia il movimento sulle telecamere mentre l
   <img src="images/architecture.svg" alt="ARMOR-SERVER-AI architecture: what it asks the server, the observation service with its modules, and what it tells" width="100%">
 </p>
 
+## 🖼️ Schermate
+
+Catturate su un banco di prova con dati di esempio inventati e senza alcuna installazione reale dietro.
+
+<p align="center">
+  <img src="images/screenshots/daily-summary.png" alt="Riepilogo di una giornata" width="100%">
+</p>
+
+<p align="center"><em>Il riepilogo di una giornata di eventi simulati, in due lingue.</em></p>
+
 ## 🔒 Sicurezza e protezione
 
 | Minaccia | Difesa |

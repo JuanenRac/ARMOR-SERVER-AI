@@ -97,6 +97,16 @@ ARMOR-SERVER-AI 是在住宅布防时观察摄像头移动的部分。它从不�
   <img src="images/architecture.svg" alt="ARMOR-SERVER-AI architecture: what it asks the server, the observation service with its modules, and what it tells" width="100%">
 </p>
 
+## 🖼️ 屏幕截图
+
+在测试台上使用虚构的示例数据截取，背后没有真实的安装。
+
+<p align="center">
+  <img src="images/screenshots/daily-summary.png" alt="一天的摘要" width="100%">
+</p>
+
+<p align="center"><em>模拟的一天事件摘要，两种语言。</em></p>
+
 ## 🔒 安全与防护
 
 | 威胁 | 防御 |
