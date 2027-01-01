@@ -26,15 +26,15 @@ GPL-3.0-or-later - see LICENSE
 <p align="center">
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 ou ultérieure">
   <img src="https://img.shields.io/badge/Language-Python%203.11%2B-3776ab.svg" alt="Langage">
-  <img src="https://img.shields.io/badge/Target-Jetson%20Orin%20NX-76b900.svg" alt="Target">
-  <img src="https://img.shields.io/badge/Tests-310%20passing-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Target-CM5%2C%20Jetson%20planned-76b900.svg" alt="Target">
+  <img src="https://img.shields.io/badge/Tests-325%20passing-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.3.9-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-established-2EA44F.svg" alt="Maturité">
 </p>
 
 ---
 
-**Vérification d'honnêteté - ce qui fonctionne aujourd'hui :** La couche de décision et le détecteur de mouvement sont réels et testés (310 tests), et le service d'observation **tourne sur le banc de test CM5** : système armé, il regarde de minuscules images grises des vraies caméras IP et signale le mouvement pesé avec les radars. Il ne distingue pas une personne d'un chat ou d'une branche : **il n'y a pas encore de modèle de détection**, et rien n'a tourné sur le Jetson, TensorRT ni un flux RTSP décodé là.
+**Vérification d'honnêteté - ce qui fonctionne aujourd'hui :** La couche de décision et le détecteur de mouvement sont réels et testés (325 tests), et le service d'observation **tourne sur le banc de test CM5** : système armé, il regarde de minuscules images grises des vraies caméras IP et signale le mouvement pesé avec les radars. Il ne distingue pas une personne d'un chat ou d'une branche : **il n'y a pas encore de modèle de détection**, et rien n'a tourné sur le Jetson, TensorRT ni un flux RTSP décodé là.
 
 ---
 
@@ -46,8 +46,8 @@ GPL-3.0-or-later - see LICENSE
 | Maturité | Établi |
 | Rôle | Service d'observation : mouvement pondéré avec les radars, recommandations seulement |
 | Technologie | Python 3.11+, bibliothèque standard seule |
-| Tests | 310 (`python -m unittest discover -s tests`) |
-| Contrat | Client d'ARMOR-SERVER : 3 routes sous `/api/v1/ai/` ; personne ne l'appelle |
+| Tests | 325 (`python -m unittest discover -s tests`) |
+| Contrat | Client d'ARMOR-SERVER : 4 routes sous `/api/v1/ai/` ; personne ne l'appelle |
 | Fonctionne sur | Le banc d'essai CM5 (en service, voir ARMOR-DEVOPS) ou tout ordinateur |
 | Sur matériel réel | Tourne comme service sur le banc de test CM5 avec les vraies caméras IP (mouvement seulement) ; rien sur un Jetson |
 | Licence | GPL-3.0-or-later |
@@ -63,7 +63,7 @@ Chaque ligne est une partie de ce dépôt et le feu dit où elle en est aujourd'
 | Domaine | État | Ce que cela veut dire ici |
 |---|---|---|
 | Logiciel | 🟡 | Le détecteur de mouvement et la couche de décision tournent comme service sur le banc d'essai CM5, mais il n'y a pas encore de modèle de détection : il ne distingue pas une personne d'un chat ou d'une branche. |
-| Tests | 🟢 | 310 tests réussissent (`python -m unittest discover -s tests`). |
+| Tests | 🟢 | 325 tests réussissent (`python -m unittest discover -s tests`). |
 | Matériel | 🟡 | Tant que le système est armé, il regarde de minuscules images grises des vraies caméras IP du banc d'essai CM5 ; rien n'a tourné sur un Jetson, avec TensorRT ni sur un flux RTSP décodé. |
 | Intégration | 🟡 | Il rend compte au serveur du banc d'essai du mouvement pondéré par les radars . |
 | Sécurité | 🟠 | Le service n'agit jamais (chaque décision porte `authorizes_action = false`), refuse un jeton de moins de 24 caractères et une adresse de serveur qui n'est ni `https://` ni cette même machine, et ne stocke jamais d'image ; testé, sans revue indépendante. |
@@ -141,6 +141,9 @@ Une décision est `{severity: ignore | review | high, reasons, authorizes_action
 | `ARMOR_AI_INTERVAL_S` | 3 (1-60) | secondes entre les passes ; avec beaucoup de caméras la passe s'allonge pour rester sous 200 images par minute |
 | `ARMOR_AI_CONFIRM_FRAMES` | 2 (1-20) | images consécutives qui doivent montrer du mouvement avant d'avertir |
 | `ARMOR_AI_COOLDOWN_S` | 60 (0-3600) | secondes avant de signaler à nouveau la même caméra |
+| `ARMOR_AI_BLIND_FRAMES` | 3 (0-100) | passages consécutifs où la caméra doit être masquée, tournée ou dans le noir avant d'avertir ; 0 désactive |
+| `ARMOR_AI_RADAR_CONFIRMS` | désactivé | avec 1, un seul changement fort suffit si une piste radar concorde |
+| `ARMOR_AI_SPATIAL`, `ARMOR_AI_LEARN` | désactivé | où tombe chaque piste radar dans l'image et l'étude des zones animées système désarmé ; les réglages du serveur décident quand il les envoie |
 | `ARMOR_AI_STATUS_FILE` | aucun (désactivé) | un fichier que le service réécrit après chaque passe avec son état (passes, observations transmises et échouées, caméras en difficulté, dernier problème avec le serveur) ; aussi `--status-file` |
 
 Une valeur hors plage arrête le service avec `<NOM> must be between a and b`. Les seuils de la décision (0,80, 0,55, 0,45, la barre radar de 30 %) et du mouvement (18, 1 %, 60 %) sont des constantes du code décrites dans [docs/INFERENCE_BOUNDARY.md](docs/INFERENCE_BOUNDARY.md) ; les réglages du service sont dans [docs/SERVICE.md](docs/SERVICE.md).
@@ -151,7 +154,7 @@ Une valeur hors plage arrête le service avec `<NOM> must be between a and b`. L
 
 ```powershell
 $env:PYTHONPATH = "src"
-python -m unittest discover -s tests                                                                      # 310 tests
+python -m unittest discover -s tests                                                                      # 325 tests
 echo '{"label":"person","confidence":0.9,"lux":4,"radar_tracks":1}' | python -m armor_server_ai.cli       # une décision depuis une ligne
 python -m armor_server_ai.cli --daily-summary day.jsonl --summary-config docs/daily_summary.example.json  # refuse tant que les réglages ne disent pas enabled ; ensuite le résumé d'un jour
 python -m armor_server_ai.service --once                                                                  # une passe du service d'observation
@@ -162,7 +165,7 @@ Voir la [frontière de l'inférence](docs/INFERENCE_BOUNDARY.md) et le [service]
 ## 🧪 Tests
 
 ```powershell
-python -m unittest discover -s tests  # 310 tests
+python -m unittest discover -s tests  # 325 tests
 python -I tools/armor_ci_validate.py
 ```
 
@@ -220,7 +223,7 @@ ARMOR-SERVER-AI/
 │   ├── daily_ai.py                la note facultative d'un fournisseur, désactivée
 │   ├── daily_config.py            le fichier de réglages, strict
 │   └── redact.py                  noms, adresses et identifiants retirés
-├── tests/                         310 tests : mouvement, politique, service, travailleur, résumé quotidien
+├── tests/                         325 tests : mouvement, politique, service, travailleur, résumé quotidien
 ├── docs/                          INFERENCE_BOUNDARY.md, SERVICE.md, DAILY_SUMMARY.md
 ├── tools/                         les vérifications CI et les outils partagés
 ├── images/                        bannière, icône et images du README

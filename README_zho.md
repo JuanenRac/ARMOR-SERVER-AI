@@ -26,15 +26,15 @@ GPL-3.0-or-later - see LICENSE
 <p align="center">
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Language-Python%203.11%2B-3776ab.svg" alt="Language">
-  <img src="https://img.shields.io/badge/Target-Jetson%20Orin%20NX-76b900.svg" alt="Target">
-  <img src="https://img.shields.io/badge/Tests-310%20passing-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Target-CM5%2C%20Jetson%20planned-76b900.svg" alt="Target">
+  <img src="https://img.shields.io/badge/Tests-325%20passing-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.3.9-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-established-2EA44F.svg" alt="Maturity">
 </p>
 
 ---
 
-**诚实性检查 - 今天真正能运行的部分：** 决策层和移动检测器是真实的并经过测试（310 个测试），观察服务**在 CM5 测试台上运行**：系统布防时，它查看真实 IP 摄像头的微小灰度帧，并报告与雷达对照权衡后的移动。它分不清人、猫或树枝：**目前还没有检测模型**，也没有任何东西在 Jetson、TensorRT 或在那里解码的 RTSP 流上运行过。
+**诚实性检查 - 今天真正能运行的部分：** 决策层和移动检测器是真实的并经过测试（325 个测试），观察服务**在 CM5 测试台上运行**：系统布防时，它查看真实 IP 摄像头的微小灰度帧，并报告与雷达对照权衡后的移动。它分不清人、猫或树枝：**目前还没有检测模型**，也没有任何东西在 Jetson、TensorRT 或在那里解码的 RTSP 流上运行过。
 
 ---
 
@@ -46,8 +46,8 @@ GPL-3.0-or-later - see LICENSE
 | 成熟度 | 成熟 |
 | 角色 | 观察服务：结合雷达评估运动，只给出建议 |
 | 技术栈 | Python 3.11+，仅用标准库 |
-| 测试 | 310 项（`python -m unittest discover -s tests`） |
-| 契约 | ARMOR-SERVER 的客户端：`/api/v1/ai/` 下的 3 条路由；从不被调用 |
+| 测试 | 325 项（`python -m unittest discover -s tests`） |
+| 契约 | ARMOR-SERVER 的客户端：`/api/v1/ai/` 下的 4 条路由；从不被调用 |
 | 运行位置 | CM5 测试台（作为服务，见 ARMOR-DEVOPS）或任何计算机 |
 | 真实硬件 | 在 CM5 测试台上用真实 IP 摄像头作为服务运行（仅移动）；Jetson 上没有任何东西 |
 | 许可证 | GPL-3.0-or-later |
@@ -63,7 +63,7 @@ GPL-3.0-or-later - see LICENSE
 | 领域 | 状态 | 在这里的含义 |
 |---|---|---|
 | 软件 | 🟡 | 移动检测器和决策层在 CM5 测试台上作为服务运行，但目前还没有检测模型：它分不清人、猫或树枝。 |
-| 测试 | 🟢 | 310 项测试通过（`python -m unittest discover -s tests`）。 |
+| 测试 | 🟢 | 325 项测试通过（`python -m unittest discover -s tests`）。 |
 | 硬件 | 🟡 | 系统布防期间，它查看 CM5 测试台上真实 IP 摄像头的微小灰度画面；还没有在 Jetson、TensorRT 或解码后的 RTSP 流上运行过。 |
 | 集成 | 🟡 | 它把结合雷达加权后的移动情况报告给测试台的服务器。 |
 | 安全 | 🟠 | 该服务从不执行动作（每个判定都带 `authorizes_action = false`），拒绝少于 24 个字符的令牌以及既不是 `https://` 也不是本机的服务器地址，从不保存图片；已测试，没有独立审查。 |
@@ -141,6 +141,9 @@ ARMOR-SERVER-AI 是在住宅布防时观察摄像头移动的部分。它从不�
 | `ARMOR_AI_INTERVAL_S` | 3 (1-60) | 两轮之间的秒数；摄像头多时会拉长，使每分钟不超过 200 帧 |
 | `ARMOR_AI_CONFIRM_FRAMES` | 2 (1-20) | 报告前必须连续显示运动的帧数 |
 | `ARMOR_AI_COOLDOWN_S` | 60 (0-3600) | 同一摄像头再次报告前的秒数 |
+| `ARMOR_AI_BLIND_FRAMES` | 3 (0-100) | 摄像头被遮挡、转向或处于黑暗中连续多少轮后报告；0 表示关闭 |
+| `ARMOR_AI_RADAR_CONFIRMS` | 关闭 | 设为 1 时，与雷达轨迹一致的一次强烈变化即可 |
+| `ARMOR_AI_SPATIAL`, `ARMOR_AI_LEARN` | 关闭 | 每条雷达轨迹在画面中的位置，以及撤防时对活跃区域的学习；服务器发送其设置时以服务器为准 |
 | `ARMOR_AI_STATUS_FILE` | 无（关闭） | 服务在每次轮询后重写的文件，记录其状态（轮询次数、已报告和失败的观察、有问题的摄像头、与服务器的最近问题）；也可用 `--status-file` |
 
 取值超出范围时，服务会以 `<名称> must be between a and b` 停止。判定阈值（0.80、0.55、0.45，雷达门槛 30 %）和运动阈值（18、1 %、60 %）是代码中的常量，见 [docs/INFERENCE_BOUNDARY.md](docs/INFERENCE_BOUNDARY.md)；服务的设置见 [docs/SERVICE.md](docs/SERVICE.md)。
@@ -151,7 +154,7 @@ ARMOR-SERVER-AI 是在住宅布防时观察摄像头移动的部分。它从不�
 
 ```powershell
 $env:PYTHONPATH = "src"
-python -m unittest discover -s tests                                                                      # 310 项
+python -m unittest discover -s tests                                                                      # 325 项
 echo '{"label":"person","confidence":0.9,"lux":4,"radar_tracks":1}' | python -m armor_server_ai.cli       # 从一行得到一个判定
 python -m armor_server_ai.cli --daily-summary day.jsonl --summary-config docs/daily_summary.example.json  # 设置里启用之前会拒绝，之后给出一天的摘要
 python -m armor_server_ai.service --once                                                                  # 观察服务运行一轮
@@ -162,7 +165,7 @@ python -m armor_server_ai.service --once                                        
 ## 🧪 测试
 
 ```powershell
-python -m unittest discover -s tests  # 310 项
+python -m unittest discover -s tests  # 325 项
 python -I tools/armor_ci_validate.py
 ```
 
@@ -220,7 +223,7 @@ ARMOR-SERVER-AI/
 │   ├── daily_ai.py                提供方的可选备注（默认关闭）
 │   ├── daily_config.py            设置文件（严格）
 │   └── redact.py                  去除姓名、地址和凭据
-├── tests/                         310 项：运动、策略、服务、工作进程、每日摘要
+├── tests/                         325 项：运动、策略、服务、工作进程、每日摘要
 ├── docs/                          INFERENCE_BOUNDARY.md、SERVICE.md, DAILY_SUMMARY.md
 ├── tools/                         共用的 CI 检查和工具
 ├── images/                        横幅图、图标和 README 的图片
