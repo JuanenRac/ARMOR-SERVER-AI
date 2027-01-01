@@ -124,13 +124,13 @@ class FaultTests(unittest.TestCase):
 
     def test_an_empty_answer_to_an_observation_is_not_swallowed(self):
         Misbehaving.mode = ("status", 200, b"")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(ServerError):
             self.client().observe({})
 
     def test_the_reply_to_an_observation_is_limited(self):
         big = json.dumps({"pad": "x" * (service.MAX_REPLY_BYTES + 10)}).encode()
         Misbehaving.mode = ("status", 200, big)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(ServerError):
             self.client().observe({})   # cut at the limit, so the JSON is incomplete
 
 

@@ -69,6 +69,39 @@ def brightness(frame: bytes) -> float:
     return sum(frame) / FRAME_BYTES
 
 
+#: A picture whose grey values spread less than this (standard deviation) has no detail: a hand or a bag over the lens, a wall right in front of it, or darkness.
+FLAT_DETAIL = 4.0
+#: Two pictures whose correlation is under this do not show the same view (a change of light keeps the shapes where they were, so its correlation stays high).
+SAME_VIEW_CORRELATION = 0.4
+
+
+def _counted(frame: bytes, mask: bytes | None) -> list[int]:
+    check_frame(frame)
+    return list(frame) if mask is None else [value for value, keep in zip(frame, mask, strict=True) if keep]
+
+
+def detail(frame: bytes, mask: bytes | None = None) -> float:
+    """How much there is to see in a frame: the standard deviation of the pixels outside the ignore zones (all of them when the zones leave too few)."""
+    values = _counted(frame, mask)
+    if len(values) < MIN_COUNTED_PIXELS:
+        values = list(frame)
+    mean = sum(values) / len(values)
+    return (sum((value - mean) ** 2 for value in values) / len(values)) ** 0.5
+
+
+def similarity(first: bytes, second: bytes, mask: bytes | None = None) -> float:
+    """The correlation (-1 to 1) of two frames outside the ignore zones: a lamp or the exposure changes the level and the contrast, not this. 0 when one of them is flat."""
+    a, b = _counted(first, mask), _counted(second, mask)
+    if len(a) < MIN_COUNTED_PIXELS:
+        a, b = list(first), list(second)
+    mean_a, mean_b = sum(a) / len(a), sum(b) / len(b)
+    spread_a = sum((value - mean_a) ** 2 for value in a)
+    spread_b = sum((value - mean_b) ** 2 for value in b)
+    if not spread_a or not spread_b:
+        return 0.0
+    return sum((x - mean_a) * (y - mean_b) for x, y in zip(a, b, strict=True)) / (spread_a * spread_b) ** 0.5
+
+
 def estimate_lux(frame: bytes) -> float:
     """A rough lux for the day/night profile when no light sensor says: a camera's picture is dark below about 40 of 255. It is an estimate, not a measurement."""
     return (brightness(frame) / 255.0) ** 2.2 * 800.0

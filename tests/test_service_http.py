@@ -133,7 +133,7 @@ class HttpTests(unittest.TestCase):
 
     def test_a_reply_that_is_not_json_is_not_swallowed_silently(self):
         StandIn.routes[("GET", "/api/v1/ai/context")] = (200, b"not json")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(ServerError):
             self.client.context()
 
 
