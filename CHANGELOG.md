@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- The README names the four routes of the token and the settings of the lost view, the radar confirmation, the radar position and the learning.
+
 ### Added
 
 - A camera that loses its view (covered, turned away or in the dark) while the system is armed is told, and stays in the status until the view comes back (`ARMOR_AI_BLIND_FRAMES`).
