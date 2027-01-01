@@ -12,7 +12,8 @@ all work from what is already there. The service holds no camera address or pass
     python -m armor_server_ai.service --once     # one pass, printing what it saw, for a check by hand
 
 Settings, from the environment: ARMOR_AI_TOKEN (required), ARMOR_AI_SERVER_URL (default http://127.0.0.1:18080), ARMOR_AI_INTERVAL_S (3),
-ARMOR_AI_CONFIRM_FRAMES (2), ARMOR_AI_COOLDOWN_S (60).
+ARMOR_AI_CONFIRM_FRAMES (2), ARMOR_AI_COOLDOWN_S (60), ARMOR_AI_BLIND_FRAMES (3; 0 off),
+ARMOR_AI_RADAR_CONFIRMS (off: with 1, one strong change that a radar track agrees with is enough).
 """
 
 from __future__ import annotations
@@ -22,7 +23,7 @@ import http.client
 import ipaddress
 import json
 import math
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import os
 import signal
 import sys
@@ -35,7 +36,7 @@ from pathlib import Path
 from typing import Callable, Protocol
 
 from .calibration import ZoneLearner
-from .motion import FRAME_BYTES, estimate_lux, mask_from_zones, motion_confidence, observe
+from .motion import FLAT_DETAIL, FRAME_BYTES, SAME_VIEW_CORRELATION, detail, estimate_lux, mask_from_zones, motion_confidence, observe, similarity
 from .motion_core import regions as motion_regions
 from .spatial import matching_tracks
 from .policy import VisualObservation, decide
@@ -45,6 +46,14 @@ from .profile import MAX_LUX, ProfileSelector
 GLOBAL_CHANGE_RATIO = 0.60
 #: Less than this share of the picture moving is not movement (the radar alone is not what this service reports: the radar nodes have their own alarms).
 MIN_MOTION_RATIO = 0.01
+#: A view that is no longer the one it was must have changed more than this share of its pixels (a noisy dim picture correlates badly with itself without changing).
+BLIND_CHANGE_RATIO = 0.30
+#: Passes in a row a camera must stay covered or turned before it is told (ARMOR_AI_BLIND_FRAMES; 0 turns the check off).
+BLIND_FRAMES = 3
+#: The most passes a camera that keeps not answering is left alone before it is asked again.
+MAX_SKIP_PASSES = 9
+#: Why a camera is told about when it no longer shows what it showed.
+BLIND_REASON = "the view was lost: the camera may be covered, turned away or in the dark"
 
 
 class ServerError(Exception):
@@ -120,18 +129,25 @@ class HttpServer:
         except (urllib.error.URLError, TimeoutError, OSError, http.client.HTTPException) as error:   # HTTPException: cut or not HTTP
             raise ServerError(0, "unreachable") from error
 
+    def _json(self, method: str, path: str, body: dict | None = None, limit: int = MAX_REPLY_BYTES) -> dict:
+        """The answer as JSON; a page of a proxy or a cut body is a failure of the server like any other, not a crash."""
+        try:
+            return json.loads(self._call(method, path, body, limit))
+        except (ValueError, RecursionError) as error:
+            raise ServerError(0, "bad_reply") from error
+
     def context(self) -> dict:
-        return json.loads(self._call("GET", "/api/v1/ai/context", limit=MAX_CONTEXT_BYTES))
+        return self._json("GET", "/api/v1/ai/context", limit=MAX_CONTEXT_BYTES)
 
     def frame(self, camera_id: str) -> bytes:
         return self._call("GET", f"/api/v1/ai/cameras/{urllib.parse.quote(camera_id, safe='')}/frame", limit=FRAME_BYTES)
 
     def observe(self, report: dict) -> dict:
-        return json.loads(self._call("POST", "/api/v1/ai/observations", report))
+        return self._json("POST", "/api/v1/ai/observations", report)
 
     def propose_ignore(self, camera_id: str, zones: list[dict]) -> dict:
         """Tells the server the parts of a camera's picture that are always busy, as areas to ignore that an administrator may accept (only kept while the server's setting ai.learn is on)."""
-        return json.loads(self._call("POST", "/api/v1/ai/ignore-proposals", {"camera_id": camera_id, "zones": zones}))
+        return self._json("POST", "/api/v1/ai/ignore-proposals", {"camera_id": camera_id, "zones": zones})
 
 
 #: Why a camera with no `nodes` in the site design has no radar track counted for it (it is also in the reasons of what is told to the server).
@@ -146,6 +162,11 @@ class CameraState:
     previous: bytes | None = None
     streak: int = 0
     last_report_s: float | None = None
+    last_severity: str = ""                # of the last report: a graver one does not wait for the cooldown
+    profile: str = ""
+    reference: bytes | None = None         # the last picture that still showed the usual view; kept while the camera does not answer
+    lost: bytes | None = None              # what the camera showed before it was told as covered or turned, while it has not come back
+    blind_streak: int = 0
 
 
 @dataclass(frozen=True)
@@ -160,6 +181,7 @@ class Sighting:
     regions: tuple = ()
     #: When the camera was last told about, before this sighting: given back if the server never got it, so a hiccup does not silence the camera for a whole cooldown.
     previous_report_s: float | None = None
+    previous_severity: str = ""
 
 
 def _count(value: object) -> int:
@@ -179,11 +201,11 @@ def _lux(value: object) -> float | None:
 
 
 def look(state: CameraState, camera_id: str, frame: bytes, now_s: float, radar_tracks: int, node_lux: float | None, confirm_frames: int, cooldown_s: float, ignore: bytes | None = None,
-         radar_match: Callable[[list], int] | None = None) -> Sighting | None:
+         radar_match: Callable[[list], int] | None = None, radar_confirms: bool = False) -> Sighting | None:
     """Weigh one frame of a camera against the one before; a Sighting when a movement is worth telling the server, else None."""
     previous, state.previous = state.previous, frame
     lux = node_lux if node_lux is not None else estimate_lux(frame)
-    profile = state.selector.update(lux, now_s)
+    profile = state.profile = state.selector.update(lux, now_s)
     if previous is None:
         return None
     movement = observe(previous, frame, mask=ignore)
@@ -203,19 +225,46 @@ def look(state: CameraState, camera_id: str, frame: bytes, now_s: float, radar_t
         state.streak = 0
         return None
     state.streak += 1
-    if state.streak < confirm_frames:
+    if state.streak < (1 if radar_confirms and decision.severity == "high" else confirm_frames):
         return None
-    if state.last_report_s is not None and now_s - state.last_report_s < cooldown_s:
+    graver = decision.severity == "high" and state.last_severity == "review"
+    if state.last_report_s is not None and now_s - state.last_report_s < cooldown_s and not graver:
         return None
     before, state.last_report_s = state.last_report_s, now_s
-    return Sighting(camera_id, decision.severity, decision.reasons, profile, round(confidence, 3), radar_tracks, tuple(regions), before)
+    before_severity, state.last_severity = state.last_severity, decision.severity
+    return Sighting(camera_id, decision.severity, decision.reasons, profile, round(confidence, 3), radar_tracks, tuple(regions), before, before_severity)
+
+
+def view_lost(state: CameraState, frame: bytes, frames: int, ignore: bytes | None = None) -> bool:
+    """True once when a camera has stopped showing what it showed for `frames` passes in a row: no detail left (covered, dark) or a different view (turned, moved). A lamp switched
+    on or off keeps the shapes, so it is not this. `state.lost` keeps the old view until it comes back."""
+    if frames <= 0:
+        return False
+    if state.reference is None:
+        state.reference = frame
+        return False
+    flat = detail(frame, ignore) < FLAT_DETAIL
+    if state.lost is not None and not flat and similarity(state.lost, frame, ignore) >= SAME_VIEW_CORRELATION:
+        state.lost = None
+    usual = state.reference
+    suspicious = detail(usual, ignore) >= FLAT_DETAIL and (flat or (observe(usual, frame, mask=ignore).ratio > BLIND_CHANGE_RATIO and similarity(usual, frame, ignore) < SAME_VIEW_CORRELATION))
+    if not suspicious:
+        state.reference, state.blind_streak = frame, 0
+        return False
+    state.blind_streak += 1
+    if state.blind_streak < frames:
+        return False
+    state.lost, state.reference, state.blind_streak = usual, frame, 0
+    return True
 
 
 class Watcher:
     """One pass at a time, so a test (or `--once`) can drive it."""
 
     def __init__(self, server: Server, confirm_frames: int = 2, cooldown_s: float = 60.0, clock: Callable[[], float] = time.monotonic, spatial: bool = False,
-                 learner: ZoneLearner | None = None, learner_factory: Callable[[], ZoneLearner] | None = None) -> None:
+                 learner: ZoneLearner | None = None, learner_factory: Callable[[], ZoneLearner] | None = None, blind_frames: int = BLIND_FRAMES, radar_confirms: bool = False) -> None:
+        self._blind_frames, self._radar_confirms = blind_frames, radar_confirms
+        self._failures: dict[str, tuple[int, int]] = {}   # per camera that does not answer: (failures in a row, passes still to leave it alone)
         if confirm_frames < 1:
             raise ValueError("confirm_frames must be at least 1")
         self._server, self._confirm, self._cooldown, self._clock = server, confirm_frames, cooldown_s, clock
@@ -286,6 +335,8 @@ class Watcher:
             return
         raw = context.get("cameras")
         ids = sorted({camera["id"] for camera in (raw if isinstance(raw, list) else []) if isinstance(camera, dict) and isinstance(camera.get("id"), str)})
+        if isinstance(raw, list):
+            getattr(learner, "keep_only", lambda _ids: None)(ids)   # a camera taken out of the server keeps no counters and no place among the ones that can be learnt
         for camera_id in ids:
             try:
                 frame = self._server.frame(camera_id)
@@ -347,33 +398,50 @@ class Watcher:
         for gone in set(self._cameras) - wanted:
             del self._cameras[gone]
             self._masks.pop(gone, None)
-        # The pictures are asked for at the same time: a camera that does not answer made every other one wait its whole timeout, pass after pass.
+        for gone in set(self._failures) - wanted:
+            del self._failures[gone]
+        # The pictures are asked for at the same time and each is judged as it arrives, and a camera that keeps not answering is asked less often: it must not slow the others down.
         def fetch(camera_id: str):
             try:
                 return self._server.frame(camera_id)
             except ServerError as error:
                 return error
-        order = sorted(wanted)
+        order = []
+        for camera_id in sorted(wanted):
+            failures, waiting = self._failures.get(camera_id, (0, 0))
+            if waiting:
+                self._failures[camera_id] = (failures, waiting - 1)
+            else:
+                order.append(camera_id)
         with ThreadPoolExecutor(max_workers=min(4, max(1, len(order)))) as pool:
-            frames = dict(zip(order, pool.map(fetch, order), strict=False))
-        for camera_id in order:
-            frame = frames[camera_id]
-            if isinstance(frame, ServerError):
-                # a camera that did not answer: the next frame starts again, but what is remembered of it (the cooldown, the day/night choice) is kept
-                state = self._cameras.get(camera_id)
-                if state is not None:
-                    state.previous, state.streak = None, 0
-                self._say_camera(camera_id, f"no picture ({frame.code})")
-                continue
-            if len(frame) != FRAME_BYTES:
-                self._say_camera(camera_id, "the picture is not the size expected")
-                continue
-            self._say_camera(camera_id, "")
-            try:
-                told += self._watch_camera(camera_id, cameras[camera_id], frame, online)
-            except (ValueError, TypeError, KeyError, AttributeError, ServerError) as error:   # one odd camera must not blind the others
-                self._say_camera(camera_id, f"could not be judged ({error})")
-        return told
+            asked = {pool.submit(fetch, camera_id): camera_id for camera_id in order}
+            for future in as_completed(asked):
+                camera_id, frame = asked[future], future.result()
+                if isinstance(frame, ServerError):
+                    # a camera that did not answer: the next frame starts again, but what is remembered of it (the cooldown, the day/night choice) is kept
+                    failures = self._failures.get(camera_id, (0, 0))[0] + 1
+                    self._failures[camera_id] = (failures, min(2 ** min(failures - 1, 8) - 1, MAX_SKIP_PASSES))
+                    self._forget_picture(camera_id)
+                    self._say_camera(camera_id, f"no picture ({frame.code})")
+                    continue
+                self._failures.pop(camera_id, None)
+                if len(frame) != FRAME_BYTES:
+                    self._forget_picture(camera_id)
+                    self._say_camera(camera_id, "the picture is not the size expected")
+                    continue
+                try:
+                    told += self._watch_camera(camera_id, cameras[camera_id], frame, online)
+                except (ValueError, TypeError, KeyError, AttributeError, ServerError) as error:   # one odd camera must not blind the others
+                    self._say_camera(camera_id, f"could not be judged ({error})")
+                else:
+                    state = self._cameras.get(camera_id)
+                    self._say_camera(camera_id, BLIND_REASON if state is not None and state.lost is not None else "")
+        return sorted(told, key=lambda item: item["camera_id"])
+
+    def _forget_picture(self, camera_id: str) -> None:
+        state = self._cameras.get(camera_id)
+        if state is not None:
+            state.previous, state.streak = None, 0
 
     def _watch_camera(self, camera_id: str, camera: dict, frame: bytes, online: list[dict]) -> list[dict]:
         # The radar nodes and the light that count for this camera are the ones the server says cover it (`nodes` in its entry). A camera whose entry names none counts NO node: a radar
@@ -389,7 +457,15 @@ class Watcher:
         ignore = self._mask(camera_id, camera.get("ignore"))
         state = self._cameras.setdefault(camera_id, CameraState())
         match = (lambda regions: matching_tracks(camera, nodes, regions, tracks)) if self._spatial else None
-        sighting = look(state, camera_id, frame, self._clock(), tracks, node_lux, self._confirm, self._cooldown, ignore, match)
+        now_s = self._clock()
+        sighting = look(state, camera_id, frame, now_s, tracks, node_lux, self._confirm, self._cooldown, ignore, match, self._radar_confirms)
+        lost = view_lost(state, frame, self._blind_frames, ignore)
+        if lost:
+            severity = "high" if tracks else "review"
+            before, state.last_report_s = (sighting.previous_report_s if sighting else state.last_report_s), now_s
+            before_severity, state.last_severity = (sighting.previous_severity if sighting else state.last_severity), severity
+            ratio = observe(state.lost or frame, frame, mask=ignore).ratio
+            sighting = Sighting(camera_id, severity, (BLIND_REASON,), state.profile, round(motion_confidence(ratio), 3), tracks, (), before, before_severity)
         if sighting is None:
             return []
         reasons = list(sighting.reasons) + ([] if declared else [NO_NODES_REASON])
@@ -399,7 +475,9 @@ class Watcher:
         try:
             answer = self._server.observe(report)
         except ServerError as error:
-            state.last_report_s = sighting.previous_report_s   # it never arrived: the next movement is told, not held back by a cooldown it did not earn
+            state.last_report_s, state.last_severity = sighting.previous_report_s, sighting.previous_severity   # it never arrived: the next movement is told, not held back by a cooldown it did not earn
+            if lost:
+                state.reference, state.lost, state.blind_streak = state.lost, None, self._blind_frames - 1   # told again on the next pass
             self.failed += 1
             print(f"armor-ai: the observation of {camera_id} could not be told ({error.code})", file=sys.stderr, flush=True)
             return []
@@ -413,6 +491,11 @@ def write_status(path: Path, watcher: Watcher, server_problem: str, now: Callabl
     temporary = path.with_name(path.name + ".tmp")
     temporary.write_text(json.dumps(body, separators=(",", ":")) + "\n", encoding="utf-8")
     os.replace(temporary, path)
+
+
+def rest_s(interval_s: float, cameras: int, elapsed_s: float) -> float:
+    """How long to sleep after a pass that took `elapsed_s`, so the passes keep their period however long the slowest camera took."""
+    return max(0.0, max(interval_s, min_interval_s(cameras)) - elapsed_s)
 
 
 def _number(name: str, default: float, minimum: float, maximum: float) -> float:
@@ -457,6 +540,7 @@ def main(argv: list[str] | None = None) -> None:
     watcher = Watcher(HttpServer(check_server_url(os.environ.get("ARMOR_AI_SERVER_URL", "http://127.0.0.1:18080")), token),
                       confirm_frames=int(_number("ARMOR_AI_CONFIRM_FRAMES", 2, 1, 20)), cooldown_s=_number("ARMOR_AI_COOLDOWN_S", 60.0, 0.0, 3600.0),
                       spatial=os.environ.get("ARMOR_AI_SPATIAL", "").strip().lower() in {"1", "true", "yes"},
+                      blind_frames=int(_number("ARMOR_AI_BLIND_FRAMES", BLIND_FRAMES, 0, 100)), radar_confirms=os.environ.get("ARMOR_AI_RADAR_CONFIRMS", "").strip().lower() in {"1", "true", "yes"},
                       learner=_learner_from_environment(), learner_factory=_learner_factory_from_environment())
     if args.once:
         try:
@@ -476,6 +560,7 @@ def main(argv: list[str] | None = None) -> None:
     status_unwritable = False
     last_problem = ""   # what was said last, so it is said again only when it changes, and when it is over
     while not stopping:
+        started = time.monotonic()
         try:
             watcher.run_once()
             if last_problem:
@@ -495,7 +580,7 @@ def main(argv: list[str] | None = None) -> None:
                 status_unwritable = True
             else:
                 status_unwritable = False
-        time.sleep(max(interval, min_interval_s(watcher.camera_count)))
+        time.sleep(rest_s(interval, watcher.camera_count, time.monotonic() - started))
 
 
 if __name__ == "__main__":

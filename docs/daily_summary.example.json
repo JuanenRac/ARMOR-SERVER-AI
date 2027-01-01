@@ -38,7 +38,8 @@
     ],
     "consumption_window": 8,
     "consumption_sigma": 3.0,
-    "consumption_min_ratio": 1.5
+    "consumption_min_ratio": 1.5,
+    "consumption_min_w": 5.0
   },
   "ai": {
     "enabled": false,

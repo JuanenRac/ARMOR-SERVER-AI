@@ -40,7 +40,7 @@ final action. There is no field here that could be read as an instruction.
 `low_light.engine` files and never compiles or downloads a model. With an
 `engines.json` manifest (`{"daylight": "<sha256>", "low_light": "<sha256>"}`) every
 engine must match its recorded SHA-256, so a swapped or corrupted engine is refused
-before it reaches the GPU; without one the result says `verified = False`.
+before it reaches the GPU; without a manifest the engines are refused too, unless the caller asks with `require_manifest=False`, and then the result says `verified = False`.
 
 ## Not proven yet
 

@@ -68,7 +68,7 @@ def _number(value: Any, where: str, low: float, high: float) -> float:
 
 
 def _ident(value: Any, where: str) -> str:
-    if not isinstance(value, str) or not _ID.match(value):
+    if not isinstance(value, str) or not _ID.fullmatch(value):
         raise EventError(f"{where} must be 1 to 64 letters, digits, '_', '.' or '-'")
     return value
 
@@ -136,11 +136,11 @@ def parse_text(text: str) -> list[dict[str, Any]]:
                 continue
             try:
                 objects.append(json.loads(line, object_pairs_hook=_no_duplicates, parse_constant=_no_constants))
-            except (json.JSONDecodeError, EventError) as error:
+            except (json.JSONDecodeError, RecursionError, EventError) as error:
                 raise EventError(f"line {number}: {error}") from None
             if len(objects) > MAX_EVENTS:
                 raise EventError(f"more than {MAX_EVENTS} events")
-    except json.JSONDecodeError as error:
+    except (json.JSONDecodeError, RecursionError) as error:
         raise EventError(f"not valid JSON: {error}") from None
     return objects
 

@@ -181,10 +181,15 @@ class ServiceFailsSafe(unittest.TestCase):
 
     def test_a_camera_the_judging_cannot_make_sense_of_does_not_blind_the_others(self):
         context = {"mode": "armed", "nodes": [], "cameras": [{"id": "bad", "nodes": ["x"], "ignore": "not-a-list", "pose": 7}, {"id": "good", "nodes": ["radar"]}]}
-        server = Scripted(context, [grey(100), grey(100), grey(100), grey(100)])
+        class PerCamera(Scripted):
+            def frame(self, camera_id):
+                self.asked_for_frames += 1
+                return grey(100, moved=900) if camera_id == "good" and self.asked_for_frames > 2 else grey(100)
+
+        server = PerCamera(context)
         watcher = watcher_with(server)
         self.assertEqual(watcher.run_once(), [])
-        self.assertEqual(server.told, [])
+        self.assertEqual([item["camera_id"] for item in watcher.run_once()], ["good"])
 
     def test_the_options_that_change_behaviour_are_off_unless_the_server_says_exactly_true(self):
         for value in (False, None, 1, "true", "yes", 0, [], {}):

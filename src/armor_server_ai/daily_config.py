@@ -40,6 +40,7 @@ DEFAULTS: dict[str, Any] = {
         "consumption_window": 8,
         "consumption_sigma": 3.0,
         "consumption_min_ratio": 1.5,
+        "consumption_min_w": 5.0,
     },
     "ai": {"enabled": False, "provider": "simulated", "allow_external": False, "redact_names": []},
 }
@@ -51,6 +52,7 @@ _RANGES: dict[tuple[str, str], tuple[float, float]] = {
     ("patterns", "hourly_repeat_min_hours"): (2, 24), ("patterns", "hourly_repeat_tolerance_min"): (0, 30), ("patterns", "intermittent_min_faults"): (2, 1000),
     ("patterns", "intermittent_max_gap_s"): (1, 86400), ("patterns", "link_loss_min"): (2, 1000), ("patterns", "false_alarm_min"): (2, 1000),
     ("patterns", "consumption_window"): (3, 1000), ("patterns", "consumption_sigma"): (0.5, 100), ("patterns", "consumption_min_ratio"): (1.0, 100),
+    ("patterns", "consumption_min_w"): (0, 1e6),
 }
 
 

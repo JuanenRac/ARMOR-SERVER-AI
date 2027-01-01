@@ -58,6 +58,11 @@ class ZoneLearner:
     def forget(self, camera_id: str) -> None:
         self._cameras.pop(camera_id, None)
 
+    def keep_only(self, camera_ids) -> None:
+        """Drops the counters of every camera that is not in `camera_ids`."""
+        for gone in set(self._cameras) - set(camera_ids):
+            self.forget(gone)
+
     # ---- proposing --------------------------------------------------------------------------------------------------------------------------
     def ready(self, camera_id: str) -> bool:
         entry = self._cameras.get(camera_id)
@@ -83,13 +88,18 @@ class ZoneLearner:
         if self._path is None:
             return False
         body = json.dumps({"schema": SCHEMA, "cameras": self._cameras}, separators=(",", ":"))
+        name = None
         try:
             self._path.parent.mkdir(parents=True, exist_ok=True)
             handle, name = tempfile.mkstemp(dir=self._path.parent, prefix=self._path.name, suffix=".tmp")
             with os.fdopen(handle, "w", encoding="utf-8") as stream:
                 stream.write(body)
+                stream.flush()
+                os.fsync(stream.fileno())
             os.replace(name, self._path)
         except OSError:
+            if name is not None:
+                Path(name).unlink(missing_ok=True)
             return False
         return True
 
@@ -105,5 +115,5 @@ class ZoneLearner:
             ok = (isinstance(camera_id, str) and isinstance(counts, list) and len(counts) == GRID_ROWS
                   and all(isinstance(row, list) and len(row) == GRID_COLUMNS and all(isinstance(v, int) and not isinstance(v, bool) and v >= 0 for v in row) for row in counts)
                   and all(isinstance(entry.get(k), (int, float)) and not isinstance(entry.get(k), bool) and math.isfinite(entry[k]) for k in ("comparisons", "first_s", "last_s")))
-            if ok and entry["comparisons"] >= 0 and entry["last_s"] >= entry["first_s"]:
+            if ok and entry["comparisons"] >= 0 and entry["last_s"] >= entry["first_s"] and all(v <= entry["comparisons"] for row in entry["counts"] for v in row):
                 self._cameras[camera_id] = {"comparisons": int(entry["comparisons"]), "first_s": float(entry["first_s"]), "last_s": float(entry["last_s"]), "counts": counts}

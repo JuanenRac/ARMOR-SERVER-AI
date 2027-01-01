@@ -159,7 +159,7 @@ def _consumption(events: list[Event], p: dict[str, Any]) -> list[dict[str, Any]]
         mean, spread = statistics.fmean(before), statistics.pstdev(before)
         watts = samples[i].watts
         assert watts is not None
-        if watts > mean + p["consumption_sigma"] * spread and watts >= mean * p["consumption_min_ratio"]:
+        if watts > mean + p["consumption_sigma"] * spread and watts >= mean * p["consumption_min_ratio"] and watts - mean >= p["consumption_min_w"]:
             evidence.append(_brief(samples[i]) | {"mean_w": _r(mean), "limit_w": _r(max(mean + p["consumption_sigma"] * spread, mean * p["consumption_min_ratio"]))})
     if not evidence:
         return []

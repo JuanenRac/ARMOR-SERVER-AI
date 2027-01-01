@@ -43,7 +43,7 @@ Each finding has `kind`, `subject`, `count`, `detail` (the numbers that were com
 | `intermittent_sensor` | at least N faults (`sensor_fault_codes`) of one node and zone, each no further than a limit from the previous one | `intermittent_min_faults`, `intermittent_max_gap_s`, `sensor_fault_codes` |
 | `intermittent_link` | a node that lost its link at least N times | `link_loss_min` |
 | `recurrent_false_alarm` | at least N false alarms (`false_alarm: true` or a code of `false_alarm_codes`) in one zone | `false_alarm_min`, `false_alarm_codes` |
-| `anomalous_consumption` | a sample above the mean of the previous `consumption_window` samples by more than `consumption_sigma` deviations and by at least `consumption_min_ratio` times | `consumption_window`, `consumption_sigma`, `consumption_min_ratio` |
+| `anomalous_consumption` | a sample above the mean of the previous `consumption_window` samples by more than `consumption_sigma` deviations and by at least `consumption_min_ratio` times, and by no less than `consumption_min_w` watts | `consumption_window`, `consumption_sigma`, `consumption_min_ratio`, `consumption_min_w` |
 
 A day holds one date, so "the same hour" means the same time of the hour inside that day; comparing days is left to whoever keeps the summaries.
 
