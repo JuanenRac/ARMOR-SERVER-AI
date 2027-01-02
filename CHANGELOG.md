@@ -4,16 +4,14 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.4.0] - Safer picture comparison and area learning and a documented daily summary
+
 - The README names the four routes of the token and the settings of the lost view, the radar confirmation, the radar position and the learning.
-
-### Added
-
+- ### Added
 - A camera that loses its view (covered, turned away or in the dark) while the system is armed is told, and stays in the status until the view comes back (`ARMOR_AI_BLIND_FRAMES`).
 - `ARMOR_AI_RADAR_CONFIRMS` (off by default): one strong change that a radar track agrees with is enough.
 - The daily summary setting `consumption_min_w`: a rise in consumption below it is not anomalous.
-
-### Fixed
-
+- ### Fixed
 - A camera that does not answer no longer delays the others: each picture is judged as it arrives, a failing camera is asked less often and the time of a pass comes off the pause.
 - A `high` sighting is no longer held back by the cooldown of an earlier `review` one.
 - After a picture of the wrong size the next one is no longer compared with an old one.
@@ -21,7 +19,6 @@ All notable changes to this project are documented here.
 - The reader of a day's events refuses a name with a line break and a very deeply nested file.
 - The learner of busy areas drops removed cameras, writes to disk before replacing its file, leaves no temporary file and refuses impossible counters.
 - The documents name the four routes of the token, the five-minute alarm windows and the `track_points` of the radars.
-
 - **Sample data:** the tests and examples use invented names and addresses.
 - **Screenshots in the README:** pictures of this repository running on made-up sample data, with a caption in each of the eight languages.
 - **What has been proven on real hardware:** the manifest says bench evidence: it runs on the CM5 test bench.
