@@ -28,7 +28,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/Language-Python%203.11%2B-3776ab.svg" alt="Langage">
   <img src="https://img.shields.io/badge/Target-CM5%2C%20Jetson%20planned-76b900.svg" alt="Target">
   <img src="https://img.shields.io/badge/Tests-325%20passing-2ea44f.svg" alt="Tests">
-  <img src="https://img.shields.io/badge/Version-0.3.9-0f6cbd.svg" alt="Version">
+  <img src="https://img.shields.io/badge/Version-0.4.0-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-established-2EA44F.svg" alt="Maturité">
 </p>
 
@@ -42,7 +42,7 @@ GPL-3.0-or-later - see LICENSE
 
 | | |
 |---|---|
-| Version | `0.3.9` |
+| Version | `0.4.0` |
 | Maturité | Établi |
 | Rôle | Service d'observation : mouvement pondéré avec les radars, recommandations seulement |
 | Technologie | Python 3.11+, bibliothèque standard seule |
